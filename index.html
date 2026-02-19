@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArtSpark Studio 🎨</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap');
+
+  :root {
+    --bg: #FFF8F0;
+    --panel: #FFFFFF;
+    --primary: #FF6B6B;
+    --secondary: #4ECDC4;
+    --accent: #FFE66D;
+    --purple: #A855F7;
+    --green: #22C55E;
+    --dark: #2D2D2D;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 20% 20%, #FFE0E0 0%, transparent 40%),
+                      radial-gradient(circle at 80% 80%, #E0F7F5 0%, transparent 40%);
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  header {
+    background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+    height: 58px;
+  }
+
+  .logo {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: white;
+    text-shadow: 2px 2px 0px rgba(0,0,0,0.15);
+  }
+
+  .logo span { color: var(--accent); }
+
+  .header-btns { display: flex; gap: 10px; }
+
+  .btn {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    border: none;
+    border-radius: 30px;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.2); }
+  .btn:active { transform: translateY(0); }
+  .btn-white { background: white; color: var(--primary); }
+  .btn-accent { background: var(--accent); color: var(--dark); }
+  .btn-secondary { background: var(--secondary); color: white; }
+  .btn-purple { background: var(--purple); color: white; }
+  .btn-green { background: var(--green); color: white; }
+
+  .app {
+    display: grid;
+    grid-template-columns: 195px 1fr 255px;
+    height: calc(100vh - 58px);
+  }
+
+  .tools-panel {
+    background: var(--panel);
+    padding: 14px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.06);
+    overflow-y: auto;
+  }
+
+  .panel-title {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #999;
+    margin-bottom: 2px;
+  }
+
+  .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+  .tool-btn {
+    background: #F5F5F5;
+    border: 2.5px solid transparent;
+    border-radius: 11px;
+    padding: 9px 5px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: all 0.15s;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.68rem;
+    color: #666;
+  }
+  .tool-btn .icon { font-size: 1.4rem; }
+  .tool-btn:hover { background: #FFF0F0; border-color: var(--primary); }
+  .tool-btn.active { background: #FFE8E8; border-color: var(--primary); color: var(--primary); }
+
+  .size-control { display: flex; flex-direction: column; gap: 5px; }
+  .size-control input[type=range] {
+    -webkit-appearance: none;
+    width: 100%; height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--primary), var(--secondary));
+    outline: none;
+  }
+  .size-control input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--primary);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+
+  .brush-preview {
+    width: 100%; height: 36px;
+    background: #F5F5F5;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #EEE;
+  }
+
+  .brush-dot { border-radius: 50%; transition: width 0.2s, height 0.2s; }
+
+  .color-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+
+  .color-swatch {
+    width: 100%; aspect-ratio: 1;
+    border-radius: 7px;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  }
+  .color-swatch:hover { transform: scale(1.15); }
+  .color-swatch.active { border-color: var(--dark); transform: scale(1.1); }
+
+  .color-picker-wrap { display: flex; align-items: center; gap: 8px; }
+  .color-picker-wrap input[type=color] {
+    width: 38px; height: 38px;
+    border: none; border-radius: 8px;
+    cursor: pointer; padding: 2px; background: #f5f5f5;
+  }
+
+  /* CANVAS */
+  .canvas-area {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 16px; position: relative; overflow: hidden;
+  }
+
+  .canvas-container {
+    position: relative;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.18), 0 0 0 7px white;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  #mainCanvas { display: block; background: white; }
+  #templateCanvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+
+  .canvas-toolbar {
+    display: flex; gap: 9px; margin-top: 13px;
+    flex-wrap: wrap; justify-content: center;
+  }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    background: var(--panel);
+    padding: 14px 13px;
+    display: flex; flex-direction: column; gap: 14px;
+    box-shadow: -4px 0 15px rgba(0,0,0,0.06);
+    overflow-y: auto;
+  }
+
+  .ai-box {
+    background: linear-gradient(135deg, #667EEA15, #764BA215);
+    border: 2px solid #A855F730;
+    border-radius: 15px;
+    padding: 13px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+
+  .ai-title {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 800; font-size: 1rem;
+    color: var(--purple); display: flex; align-items: center; gap: 6px;
+  }
+
+  .ai-feedback {
+    background: white; border-radius: 11px; padding: 11px;
+    font-size: 0.83rem; color: #444; line-height: 1.5;
+    min-height: 75px; border: 1.5px solid #EEE;
+  }
+
+  .ai-tip {
+    background: linear-gradient(135deg, #FFE66D30, #FF6B6B20);
+    border-radius: 9px; padding: 9px;
+    font-size: 0.78rem; color: #666; font-weight: 600;
+    border: 1.5px solid #FFE66D60;
+  }
+
+  .ai-loading { display: none; text-align: center; padding: 10px; color: var(--purple); font-weight: 700; }
+
+  .dot-anim span { animation: blink 1.2s infinite; font-size: 1.4rem; }
+  .dot-anim span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-anim span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0} 40%{opacity:1} }
+
+  .progress-bar { height: 8px; background: #EEE; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .progress-fill { height: 100%; background: linear-gradient(to right, var(--primary), var(--secondary)); border-radius: 4px; transition: width 0.5s; }
+  .stars { font-size: 1.1rem; letter-spacing: 3px; }
+
+  .color-tips { display: flex; flex-direction: column; gap: 6px; }
+  .tip-row {
+    display: flex; align-items: center; gap: 8px;
+    background: #F8F8F8; border-radius: 8px; padding: 7px;
+    font-size: 0.77rem; color: #555;
+  }
+  .tip-circle { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(0,0,0,0.1); }
+
+  .toast {
+    position: fixed; bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--dark); color: white;
+    padding: 11px 22px; border-radius: 30px;
+    font-weight: 700; font-size: 0.88rem;
+    transition: transform 0.3s; z-index: 999; pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 6px;
+    border-radius: 3px; outline: none;
+    background: linear-gradient(to right, var(--primary), var(--secondary));
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: white;
+    border: 3px solid var(--primary); cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎨 Art<span>Spark</span> Studio</div>
+  <div class="header-btns">
+    <button class="btn btn-white" onclick="clearCanvas()">🗑️ Clear</button>
+    <button class="btn btn-accent" onclick="saveDrawing()">💾 Save</button>
+    <button class="btn btn-secondary" onclick="getAIFeedback()">🤖 AI Feedback</button>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- LEFT: Tools -->
+  <div class="tools-panel">
+    <div class="panel-title">🖌️ Drawing Tools</div>
+    <div class="tool-grid">
+      <button class="tool-btn active" onclick="setTool('brush')" id="tool-brush"><span class="icon">🖌️</span>Brush</button>
+      <button class="tool-btn" onclick="setTool('pencil')" id="tool-pencil"><span class="icon">✏️</span>Pencil</button>
+      <button class="tool-btn" onclick="setTool('fill')" id="tool-fill"><span class="icon">🪣</span>Fill</button>
+      <button class="tool-btn" onclick="setTool('eraser')" id="tool-eraser"><span class="icon">🧹</span>Eraser</button>
+      <button class="tool-btn" onclick="setTool('line')" id="tool-line"><span class="icon">📏</span>Line</button>
+      <button class="tool-btn" onclick="setTool('circle')" id="tool-circle"><span class="icon">⭕</span>Circle</button>
+      <button class="tool-btn" onclick="setTool('rect')" id="tool-rect"><span class="icon">▭</span>Rect</button>
+      <button class="tool-btn" onclick="setTool('spray')" id="tool-spray"><span class="icon">💨</span>Spray</button>
+    </div>
+
+    <div class="size-control">
+      <div class="panel-title">📐 Brush Size</div>
+      <div class="brush-preview">
+        <div class="brush-dot" id="brushDot" style="width:10px;height:10px;background:#2D2D2D;"></div>
+      </div>
+      <input type="range" min="1" max="60" value="10" id="brushSize" oninput="updateBrushSize(this.value)">
+    </div>
+
+    <div>
+      <div class="panel-title">💧 Opacity</div>
+      <input type="range" min="10" max="100" value="100" id="opacitySlider" oninput="updateOpacity(this.value)">
+    </div>
+
+    <div>
+      <div class="panel-title">🎨 Colors</div>
+      <div class="color-row">
+        <div class="color-swatch active" style="background:#2D2D2D" onclick="setColor('#2D2D2D',this)"></div>
+        <div class="color-swatch" style="background:#FF6B6B" onclick="setColor('#FF6B6B',this)"></div>
+        <div class="color-swatch" style="background:#FF8E53" onclick="setColor('#FF8E53',this)"></div>
+        <div class="color-swatch" style="background:#FFE66D" onclick="setColor('#FFE66D',this)"></div>
+        <div class="color-swatch" style="background:#4ECDC4" onclick="setColor('#4ECDC4',this)"></div>
+        <div class="color-swatch" style="background:#45B7D1" onclick="setColor('#45B7D1',this)"></div>
+        <div class="color-swatch" style="background:#22C55E" onclick="setColor('#22C55E',this)"></div>
+        <div class="color-swatch" style="background:#A855F7" onclick="setColor('#A855F7',this)"></div>
+        <div class="color-swatch" style="background:#EC4899" onclick="setColor('#EC4899',this)"></div>
+        <div class="color-swatch" style="background:#8B5CF6" onclick="setColor('#8B5CF6',this)"></div>
+        <div class="color-swatch" style="background:#F97316" onclick="setColor('#F97316',this)"></div>
+        <div class="color-swatch" style="background:#FFFFFF;border:2px solid #DDD;" onclick="setColor('#FFFFFF',this)"></div>
+      </div>
+      <div class="color-picker-wrap" style="margin-top:6px;">
+        <input type="color" id="customColor" value="#2D2D2D" oninput="setColor(this.value,null)">
+        <span style="font-size:0.78rem;color:#888;font-weight:600;">Custom Color</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">↩️ Actions</div>
+      <div class="tool-grid">
+        <button class="btn btn-white" onclick="undo()" style="font-size:0.78rem;border:2px solid #EEE;">↩ Undo</button>
+        <button class="btn btn-white" onclick="redo()" style="font-size:0.78rem;border:2px solid #EEE;">↪ Redo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: Canvas -->
+  <div class="canvas-area">
+    <div class="canvas-container" id="canvasContainer">
+      <canvas id="mainCanvas" width="580" height="490"></canvas>
+      <canvas id="templateCanvas" width="580" height="490"></canvas>
+    </div>
+    <div class="canvas-toolbar">
+      <button class="btn btn-accent" onclick="loadTemplate('house')" style="font-size:0.82rem;">🏠 House</button>
+      <button class="btn btn-secondary" onclick="loadTemplate('sun')" style="font-size:0.82rem;">☀️ Sun</button>
+      <button class="btn btn-purple" onclick="loadTemplate('flower')" style="font-size:0.82rem;">🌸 Flower</button>
+      <button class="btn btn-green" onclick="loadTemplate('tree')" style="font-size:0.82rem;">🌳 Tree</button>
+      <button class="btn btn-white" onclick="loadTemplate('none')" style="font-size:0.82rem;border:2px solid #DDD;">✏️ Free Draw</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: AI & Tips -->
+  <div class="right-panel">
+
+    <div>
+      <div class="panel-title">🤖 AI Art Coach</div>
+      <div class="ai-box">
+        <div class="ai-title">✨ AI Feedback</div>
+        <div class="ai-feedback" id="aiFeedback">
+          👋 Hi! I'm your AI Art Coach!<br><br>
+          Start drawing, then click <strong>"🤖 AI Feedback"</strong> for tips on your coloring technique!
+        </div>
+        <div class="ai-loading" id="aiLoading">
+          <div class="dot-anim">🤔 Thinking<span>.</span><span>.</span><span>.</span></div>
+        </div>
+        <div class="ai-tip" id="aiTip">
+          💡 <strong>Tip:</strong> Use lighter colors first, then add darker shades on top!
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">⭐ Your Progress</div>
+      <div style="background:#F8F8F8;border-radius:12px;padding:12px;border:1.5px solid #EEE;">
+        <div style="font-weight:700;font-size:0.83rem;color:#444;margin-bottom:5px;">Creativity Score</div>
+        <div class="stars" id="starRating">⭐⭐⭐☆☆</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:40%"></div></div>
+        <div style="font-size:0.76rem;color:#888;margin-top:4px;" id="progressText">Keep drawing to improve!</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-title">🎨 Color Theory Tips</div>
+      <div class="color-tips">
+        <div class="tip-row">
+          <div class="tip-circle" style="background:linear-gradient(135deg,#FF6B6B,#FF8E53)"></div>
+          <span>Warm colors (red, orange, yellow) feel exciting!</span>
+        </div>
+        <div class="tip-row">
+          <div class="tip-circle" style="background:linear-gradient(135deg,#45B7D1,#4ECDC4)"></div>
+          <span>Cool colors (blue, green) feel calm & peaceful</span>
+        </div>
+        <div class="tip-row">
+          <div class="tip-circle" style="background:linear-gradient(135deg,#FF6B6B,#4ECDC4)"></div>
+          <span>Opposite colors create strong contrast!</span>
+        </div>
+        <div class="tip-row">
+          <div class="tip-circle" style="background:linear-gradient(135deg,#fff,#888)"></div>
+          <span>Add dark shading to make things look 3D</span>
+        </div>
+        <div class="tip-row">
+          <div class="tip-circle" style="background:linear-gradient(135deg,#A855F7,#EC4899)"></div>
+          <span>Similar colors side by side look harmonious!</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const canvas = document.getElementById('mainCanvas');
+  const ctx = canvas.getContext('2d');
+  const templateCanvas = document.getElementById('templateCanvas');
+  const tctx = templateCanvas.getContext('2d');
+
+  let currentTool = 'brush';
+  let currentColor = '#2D2D2D';
+  let brushSize = 10;
+  let opacity = 1;
+  let isDrawing = false;
+  let startX, startY;
+  let history = [];
+  let redoStack = [];
+  let strokeCount = 0;
+
+  saveHistory();
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / r.width;
+    const scaleY = canvas.height / r.height;
+    if (e.touches) return {
+      x: (e.touches[0].clientX - r.left) * scaleX,
+      y: (e.touches[0].clientY - r.top) * scaleY
+    };
+    return { x: (e.clientX - r.left) * scaleX, y: (e.clientY - r.top) * scaleY };
+  }
+
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('mouseleave', endDraw);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); draw(e); }, { passive: false });
+  canvas.addEventListener('touchend', endDraw);
+
+  function startDraw(e) {
+    const pos = getPos(e);
+    isDrawing = true;
+    startX = pos.x; startY = pos.y;
+
+    if (currentTool === 'fill') {
+      floodFill(Math.round(pos.x), Math.round(pos.y), currentColor);
+      saveHistory(); updateProgress(); return;
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+
+    if (['brush','pencil','eraser'].includes(currentTool)) {
+      applyStyle();
+      ctx.arc(pos.x, pos.y, brushSize / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+  }
+
+  function draw(e) {
+    if (!isDrawing) return;
+    const pos = getPos(e);
+    if (['brush','pencil','eraser'].includes(currentTool)) {
+      applyStyle();
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    } else if (currentTool === 'spray') {
+      spray(pos.x, pos.y);
+    }
+  }
+
+  function endDraw(e) {
+    if (!isDrawing) return;
+    isDrawing = false;
+
+    if (e && ['line','circle','rect'].includes(currentTool)) {
+      const pos = getPos(e);
+      applyStyle();
+      if (currentTool === 'line') {
+        ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(pos.x, pos.y); ctx.stroke();
+      } else if (currentTool === 'circle') {
+        const rx = Math.abs(pos.x - startX) / 2, ry = Math.abs(pos.y - startY) / 2;
+        const cx = startX + (pos.x - startX) / 2, cy = startY + (pos.y - startY) / 2;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx || 1, ry || 1, 0, 0, Math.PI * 2); ctx.stroke();
+      } else if (currentTool === 'rect') {
+        ctx.beginPath(); ctx.rect(startX, startY, pos.x - startX, pos.y - startY); ctx.stroke();
+      }
+    }
+
+    ctx.beginPath();
+    saveHistory(); updateProgress(); strokeCount++;
+  }
+
+  function applyStyle() {
+    ctx.globalAlpha = opacity;
+    if (currentTool === 'eraser') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = 'rgba(0,0,0,1)';
+      ctx.fillStyle = 'rgba(0,0,0,1)';
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = currentColor;
+      ctx.fillStyle = currentColor;
+    }
+    ctx.lineWidth = currentTool === 'pencil' ? brushSize * 0.7 : brushSize;
+    ctx.globalAlpha = currentTool === 'pencil' ? opacity * 0.7 : opacity;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }
+
+  function spray(x, y) {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = currentColor;
+    for (let i = 0; i < 30; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const r = Math.random() * brushSize * 2;
+      ctx.globalAlpha = 0.05 * opacity;
+      ctx.beginPath();
+      ctx.arc(x + r * Math.cos(angle), y + r * Math.sin(angle), 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function floodFill(x, y, fillColor) {
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = imageData.data;
+    const idx = (y * canvas.width + x) * 4;
+    const tR = data[idx], tG = data[idx+1], tB = data[idx+2], tA = data[idx+3];
+    const fc = hexToRgb(fillColor);
+    if (!fc) return;
+    if (tR===fc.r && tG===fc.g && tB===fc.b && tA===255) return;
+    const stack = [[x, y]];
+    const visited = new Set();
+    const tol = 35;
+    function matches(i) {
+      return Math.abs(data[i]-tR)<tol && Math.abs(data[i+1]-tG)<tol &&
+             Math.abs(data[i+2]-tB)<tol && Math.abs(data[i+3]-tA)<tol;
+    }
+    while (stack.length) {
+      const [cx, cy] = stack.pop();
+      if (cx<0||cx>=canvas.width||cy<0||cy>=canvas.height) continue;
+      const key = cy*canvas.width+cx;
+      if (visited.has(key)) continue;
+      visited.add(key);
+      const i = key*4;
+      if (!matches(i)) continue;
+      data[i]=fc.r; data[i+1]=fc.g; data[i+2]=fc.b; data[i+3]=255;
+      stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
+    }
+    ctx.putImageData(imageData, 0, 0);
+  }
+
+  function hexToRgb(hex) {
+    const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return r ? {r:parseInt(r[1],16),g:parseInt(r[2],16),b:parseInt(r[3],16)} : null;
+  }
+
+  function saveHistory() {
+    history.push(canvas.toDataURL());
+    if (history.length > 30) history.shift();
+    redoStack = [];
+  }
+
+  function undo() {
+    if (history.length < 2) return;
+    redoStack.push(history.pop());
+    restoreState(history[history.length-1]);
+    showToast('↩ Undone!');
+  }
+
+  function redo() {
+    if (!redoStack.length) return;
+    const s = redoStack.pop(); history.push(s); restoreState(s);
+    showToast('↪ Redone!');
+  }
+
+  function restoreState(dataURL) {
+    const img = new Image();
+    img.onload = () => { ctx.clearRect(0,0,canvas.width,canvas.height); ctx.drawImage(img,0,0); };
+    img.src = dataURL;
+  }
+
+  function setTool(tool) {
+    currentTool = tool;
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tool-'+tool).classList.add('active');
+    canvas.style.cursor = tool === 'fill' ? 'cell' : 'crosshair';
+  }
+
+  function setColor(color, el) {
+    currentColor = color;
+    if (el) {
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+    }
+    document.getElementById('brushDot').style.background = color === '#FFFFFF' ? '#DDD' : color;
+  }
+
+  function updateBrushSize(val) {
+    brushSize = parseInt(val);
+    const size = Math.min(brushSize, 36);
+    const dot = document.getElementById('brushDot');
+    dot.style.width = size+'px'; dot.style.height = size+'px';
+  }
+
+  function updateOpacity(val) { opacity = val / 100; }
+
+  // Templates
+  function loadTemplate(name) {
+    tctx.clearRect(0, 0, templateCanvas.width, templateCanvas.height);
+    if (name === 'none') { showToast('✏️ Free draw mode!'); return; }
+    tctx.strokeStyle = '#333'; tctx.lineWidth = 3; tctx.lineCap = 'round'; tctx.lineJoin = 'round';
+    if (name === 'house') drawHouse();
+    else if (name === 'sun') drawSun();
+    else if (name === 'flower') drawFlower();
+    else if (name === 'tree') drawTree();
+    showToast('🎨 Template loaded! Color it in!');
+  }
+
+  function drawCloud(c, x, y, s) {
+    c.beginPath();
+    c.arc(x,y,s*0.5,0,Math.PI*2); c.arc(x+s*0.5,y-s*0.1,s*0.4,0,Math.PI*2);
+    c.arc(x+s,y,s*0.4,0,Math.PI*2); c.arc(x+s*0.5,y+s*0.2,s*0.3,0,Math.PI*2);
+    c.stroke();
+  }
+
+  function drawHouse() {
+    const c = tctx;
+    c.strokeRect(160,240,260,200);
+    c.beginPath(); c.moveTo(140,240); c.lineTo(290,110); c.lineTo(440,240); c.closePath(); c.stroke();
+    c.strokeRect(240,350,100,90);
+    c.strokeRect(180,270,70,60); c.strokeRect(340,270,70,60);
+    c.beginPath(); c.moveTo(215,270); c.lineTo(215,330); c.stroke();
+    c.beginPath(); c.moveTo(180,300); c.lineTo(250,300); c.stroke();
+    c.beginPath(); c.moveTo(375,270); c.lineTo(375,330); c.stroke();
+    c.beginPath(); c.moveTo(340,300); c.lineTo(410,300); c.stroke();
+    c.strokeRect(340,130,35,80);
+    c.beginPath(); c.arc(288,400,5,0,Math.PI*2); c.stroke();
+    c.beginPath(); c.moveTo(90,440); c.lineTo(490,440); c.stroke();
+    drawCloud(c,80,75,60); drawCloud(c,410,60,50);
+  }
+
+  function drawSun() {
+    const c = tctx;
+    c.beginPath(); c.arc(290,195,78,0,Math.PI*2); c.stroke();
+    c.beginPath(); c.arc(265,182,8,0,Math.PI*2); c.stroke();
+    c.beginPath(); c.arc(315,182,8,0,Math.PI*2); c.stroke();
+    c.beginPath(); c.arc(290,210,28,0,Math.PI); c.stroke();
+    for (let i=0;i<12;i++) {
+      const a=(i/12)*Math.PI*2;
+      c.beginPath(); c.moveTo(290+Math.cos(a)*88,195+Math.sin(a)*88); c.lineTo(290+Math.cos(a)*118,195+Math.sin(a)*118); c.stroke();
+    }
+    c.beginPath(); c.moveTo(50,415); c.lineTo(530,415); c.stroke();
+    for (let i=60;i<530;i+=25) { c.beginPath(); c.moveTo(i,415); c.quadraticCurveTo(i+8,397,i+16,415); c.stroke(); }
+    drawCloud(c,70,95,65); drawCloud(c,420,75,52);
+    c.beginPath(); c.moveTo(420,148); c.quadraticCurveTo(430,138,440,148); c.stroke();
+    c.beginPath(); c.moveTo(448,143); c.quadraticCurveTo(458,133,468,143); c.stroke();
+  }
+
+  function drawFlower() {
+    const c = tctx;
+    c.beginPath(); c.moveTo(290,440); c.quadraticCurveTo(280,350,290,275); c.stroke();
+    c.beginPath(); c.moveTo(285,365); c.quadraticCurveTo(232,345,242,305); c.quadraticCurveTo(252,355,285,365); c.stroke();
+    c.beginPath(); c.moveTo(295,345); c.quadraticCurveTo(350,325,340,285); c.quadraticCurveTo(330,335,295,345); c.stroke();
+    for (let i=0;i<8;i++) {
+      const a=(i/8)*Math.PI*2;
+      c.beginPath(); c.ellipse(290+Math.cos(a)*48,205+Math.sin(a)*48,33,19,a,0,Math.PI*2); c.stroke();
+    }
+    c.beginPath(); c.arc(290,205,28,0,Math.PI*2); c.stroke();
+    for (let i=0;i<6;i++) { const a=(i/6)*Math.PI*2; c.beginPath(); c.arc(290+Math.cos(a)*14,205+Math.sin(a)*14,4,0,Math.PI*2); c.stroke(); }
+    c.beginPath(); c.arc(290,205,5,0,Math.PI*2); c.stroke();
+    c.beginPath(); c.moveTo(90,440); c.lineTo(490,440); c.stroke();
+  }
+
+  function drawTree() {
+    const c = tctx;
+    c.beginPath(); c.moveTo(262,445); c.lineTo(272,315); c.stroke();
+    c.beginPath(); c.moveTo(318,445); c.lineTo(308,315); c.stroke();
+    c.beginPath(); c.moveTo(262,445); c.lineTo(318,445); c.stroke();
+    c.beginPath(); c.moveTo(267,440); c.quadraticCurveTo(232,455,192,445); c.stroke();
+    c.beginPath(); c.moveTo(313,440); c.quadraticCurveTo(348,455,388,445); c.stroke();
+    c.beginPath(); c.moveTo(170,325); c.lineTo(290,158); c.lineTo(410,325); c.closePath(); c.stroke();
+    c.beginPath(); c.moveTo(190,265); c.lineTo(290,118); c.lineTo(390,265); c.closePath(); c.stroke();
+    c.beginPath(); c.moveTo(212,215); c.lineTo(290,88); c.lineTo(368,215); c.closePath(); c.stroke();
+    for (const [ax,ay] of [[240,265],[348,245],[222,315],[360,305],[290,235]]) {
+      c.beginPath(); c.arc(ax,ay,11,0,Math.PI*2); c.stroke();
+    }
+    c.beginPath(); c.moveTo(85,445); c.lineTo(505,445); c.stroke();
+    drawCloud(c,90,78,60); drawCloud(c,418,66,52);
+  }
+
+  // AI Feedback
+  const feedbacks = [
+    { msg: "🌟 Great job! Try <strong>varying your stroke pressure</strong> — light strokes for backgrounds, heavier ones for the foreground to create depth!", tip: "💡 Darker shades near edges create beautiful shadow effects!" },
+    { msg: "✨ Awesome color choice! For more depth, try adding a <strong>slightly darker shade</strong> of your main color to show shadows.", tip: "💡 Colors next to each other on the color wheel look harmonious!" },
+    { msg: "🎨 Love your composition! Try the <strong>spray tool</strong> for soft, blended backgrounds — it gives a really dreamy look!", tip: "💡 Start with big areas of color first, then add fine details on top!" },
+    { msg: "⭐ You're improving! Your lines look steadier. Try adding <strong>white highlights</strong> to make objects look shiny and 3D!", tip: "💡 Light from one direction makes your art look realistic!" },
+    { msg: "🖌️ Great creativity! Try <strong>mixing warm and cool colors</strong> — this contrast makes artwork really pop and look professional!", tip: "💡 Small texture details make a huge difference in artwork!" },
+    { msg: "🌈 Wonderful! Remember: try <strong>filling large areas first</strong>, then refine the edges and details last!", tip: "💡 Look at real objects — notice how light creates bright spots and shadows!" }
+  ];
+
+  async function getAIFeedback() {
+    const fb = document.getElementById('aiFeedback');
+    const load = document.getElementById('aiLoading');
+    const tip = document.getElementById('aiTip');
+    fb.style.display = 'none'; load.style.display = 'block'; tip.style.opacity = '0.5';
+    await new Promise(r => setTimeout(r, 1700));
+    const pick = feedbacks[Math.floor(Math.random() * feedbacks.length)];
+    load.style.display = 'none'; fb.style.display = 'block'; tip.style.opacity = '1';
+    fb.innerHTML = pick.msg; tip.innerHTML = pick.tip;
+    updateProgress(); showToast('🤖 AI feedback ready!');
+  }
+
+  function updateProgress() {
+    strokeCount++;
+    const score = Math.min(100, 15 + strokeCount * 2.5);
+    document.getElementById('progressFill').style.width = score + '%';
+    const stars = score<25?'⭐☆☆☆☆':score<45?'⭐⭐☆☆☆':score<65?'⭐⭐⭐☆☆':score<85?'⭐⭐⭐⭐☆':'⭐⭐⭐⭐⭐';
+    document.getElementById('starRating').textContent = stars;
+    const msg = score<25?'Start drawing to get a score!':score<50?'Keep going, you\'re doing great!':score<75?'Awesome technique! 🎨':score<90?'You\'re an art star! 🌟':'AMAZING! Master Artist! 🏆';
+    document.getElementById('progressText').textContent = msg;
+  }
+
+  function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    saveHistory(); showToast('🗑️ Canvas cleared!');
+  }
+
+  function saveDrawing() {
+    const link = document.createElement('a');
+    link.download = 'my-artspark-drawing.png';
+    link.href = canvas.toDataURL(); link.click();
+    showToast('💾 Drawing saved!');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+</script>
+</body>
+</html>
